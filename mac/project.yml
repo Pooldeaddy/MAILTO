@@ -1,0 +1,63 @@
+name: Mailto
+options:
+  bundleIdPrefix: com.mosaicosoluciones
+  deploymentTarget: { macOS: "15.0" }
+  developmentLanguage: es
+packages:
+  MailCore: { path: MailCore }
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    MARKETING_VERSION: "0.1.1"
+    CURRENT_PROJECT_VERSION: "2"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Development"
+    DEVELOPMENT_TEAM: 39A739K44P
+    # Identificadores OAuth propios (también se pueden poner en Ajustes › Avanzado)
+    MAILTO_GOOGLE_CLIENT_ID: ""
+    MAILTO_GOOGLE_CLIENT_SECRET: ""
+    MAILTO_MICROSOFT_CLIENT_ID: ""
+targets:
+  Mailto:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - { path: ../shared/sounds, buildPhase: resources }
+    dependencies: [{ package: MailCore }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mosaicosoluciones.mailto
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    entitlements:
+      path: App/Mailto.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.print: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Mailto
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        MailtoGoogleClientID: $(MAILTO_GOOGLE_CLIENT_ID)
+        MailtoGoogleClientSecret: $(MAILTO_GOOGLE_CLIENT_SECRET)
+        MailtoMicrosoftClientID: $(MAILTO_MICROSOFT_CLIENT_ID)
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.mosaicosoluciones.mailto.messages
+            UTTypeDescription: Mensajes de Mailto
+            UTTypeConformsTo: [public.data]
+          - UTTypeIdentifier: com.mosaicosoluciones.mailto.account
+            UTTypeDescription: Buzón de Mailto
+            UTTypeConformsTo: [public.data]
+        CFBundleURLTypes:
+          - CFBundleURLName: Correo
+            CFBundleTypeRole: Editor
+            CFBundleURLSchemes: [mailto]

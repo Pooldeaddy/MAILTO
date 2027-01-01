@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Mailto.Core</RootNamespace>
+    <WarningsAsErrors>nullable</WarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="DnsClient" Version="1.8.0" />
+    <PackageReference Include="MailKit" Version="5.2.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../../shared/providers.json" LogicalName="providers.json" />
+    <EmbeddedResource Include="../../../shared/editor-firma.html" LogicalName="editor-firma.html" />
+    <EmbeddedResource Include="../../../shared/contraste.js" LogicalName="contraste.js" />
+    <InternalsVisibleTo Include="Mailto.Core.Tests" />
+  </ItemGroup>
+</Project>

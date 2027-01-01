@@ -1,0 +1,83 @@
+{
+  "providers": [
+    {
+      "id": "google", "name": "Gmail / Google Workspace", "symbol": "g.circle.fill",
+      "domains": ["gmail.com", "googlemail.com"],
+      "mx": ["google.com", "googlemail.com"],
+      "auth": ["oauthGoogle", "password"], "appendSent": false,
+      "imap": {"host": "imap.gmail.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.gmail.com", "port": 465, "security": "tls"},
+      "help": "Sin OAuth configurado, usa una contraseña de aplicación de Google (requiere verificación en dos pasos).",
+      "helpURL": "https://myaccount.google.com/apppasswords"
+    },
+    {
+      "id": "outlook", "name": "Outlook.com / Hotmail", "symbol": "o.circle.fill",
+      "domains": ["outlook.com", "outlook.es", "hotmail.com", "hotmail.es", "live.com", "live.com.mx", "msn.com", "hotmail.com.mx", "hotmail.com.ar", "outlook.com.mx", "outlook.com.ar"],
+      "mx": [],
+      "auth": ["oauthMicrosoft"], "appendSent": false,
+      "imap": {"host": "outlook.office365.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp-mail.outlook.com", "port": 587, "security": "startTLS"},
+      "help": "Microsoft exige OAuth. Activa el acceso IMAP en Outlook.com › Configuración › Reenvío e IMAP.",
+      "helpURL": "https://outlook.live.com/mail/0/options/mail/accounts"
+    },
+    {
+      "id": "microsoft365", "name": "Microsoft 365 (empresa)", "symbol": "building.2.crop.circle.fill",
+      "domains": [], "mx": ["mail.protection.outlook.com", "mx.microsoft"],
+      "auth": ["oauthMicrosoft"], "appendSent": false,
+      "imap": {"host": "outlook.office365.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.office365.com", "port": 587, "security": "startTLS"},
+      "help": "El administrador debe permitir IMAP y SMTP autenticado en el buzón, y puede tener que aprobar la aplicación.",
+      "helpURL": null
+    },
+    {
+      "id": "icloud", "name": "iCloud", "symbol": "icloud.circle.fill",
+      "domains": ["icloud.com", "me.com", "mac.com"], "mx": ["mail.icloud.com"],
+      "auth": ["password"], "appendSent": true,
+      "imap": {"host": "imap.mail.me.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.mail.me.com", "port": 587, "security": "startTLS"},
+      "help": "Usa una contraseña específica de app creada en tu cuenta de Apple.",
+      "helpURL": "https://account.apple.com/account/manage"
+    },
+    {
+      "id": "yahoo", "name": "Yahoo Mail", "symbol": "y.circle.fill",
+      "domains": ["yahoo.com", "yahoo.es", "yahoo.com.mx", "yahoo.com.ar", "ymail.com", "rocketmail.com"], "mx": ["yahoodns.net"],
+      "auth": ["password"], "appendSent": true,
+      "imap": {"host": "imap.mail.yahoo.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.mail.yahoo.com", "port": 465, "security": "tls"},
+      "help": "Usa una contraseña de aplicación generada en la seguridad de tu cuenta de Yahoo.",
+      "helpURL": "https://login.yahoo.com/account/security"
+    },
+    {
+      "id": "aol", "name": "AOL", "symbol": "a.circle.fill",
+      "domains": ["aol.com"], "mx": [],
+      "auth": ["password"], "appendSent": true,
+      "imap": {"host": "imap.aol.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.aol.com", "port": 465, "security": "tls"},
+      "help": "Usa una contraseña de aplicación de AOL.", "helpURL": null
+    },
+    {
+      "id": "zoho", "name": "Zoho Mail", "symbol": "z.circle.fill",
+      "domains": ["zoho.com", "zohomail.com"], "mx": ["zoho.com", "zoho.eu"],
+      "auth": ["password"], "appendSent": false,
+      "imap": {"host": "imap.zoho.com", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.zoho.com", "port": 465, "security": "tls"},
+      "help": "Activa IMAP en Zoho. Las cuentas europeas usan imap.zoho.eu y smtp.zoho.eu.", "helpURL": null
+    },
+    {
+      "id": "ionos", "name": "IONOS", "symbol": "i.circle.fill",
+      "domains": [], "mx": ["ionos.es", "ionos.com", "1and1.es", "1and1.com", "kundenserver.de"],
+      "auth": ["password"], "appendSent": true,
+      "imap": {"host": "imap.ionos.es", "port": 993, "security": "tls"},
+      "smtp": {"host": "smtp.ionos.es", "port": 465, "security": "tls"},
+      "help": null, "helpURL": null
+    },
+    {
+      "id": "other", "name": "Otra cuenta (IMAP)", "symbol": "server.rack",
+      "domains": [], "mx": [],
+      "auth": ["password"], "appendSent": true,
+      "imap": {"host": "", "port": 993, "security": "tls"},
+      "smtp": {"host": "", "port": 587, "security": "startTLS"},
+      "help": "Se intenta detectar la configuración a partir del dominio; también puedes introducirla a mano.", "helpURL": null
+    }
+  ]
+}

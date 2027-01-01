@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Firma</title>
+<!-- Editor de firmas de Mac y Windows. La app sustituye NONCE; el contenido llega después con firma.set(). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-NONCE'; style-src 'unsafe-inline'; img-src data: https:; form-action 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:light}html,body{height:100%}
+/* Papel blanco siempre: es como la verá casi todo el que la reciba. */
+body{margin:0;background:#fff;color:#1d1d1f;font:14px Arial,Helvetica,sans-serif}
+#ed{min-height:100%;box-sizing:border-box;padding:16px 18px;outline:0;overflow-wrap:anywhere}
+#ed:empty::before{content:"Escribe tu firma, pega una que ya tengas o elige un diseño.";color:#8a8a8e}
+#ed img{max-width:100%;cursor:pointer}#ed td:not([style*="border"]){outline:1px dotted #0002}
+#box{position:absolute;border:2px solid #0a84ff;pointer-events:none;display:none;box-sizing:border-box}
+#box i{position:absolute;right:-7px;bottom:-7px;width:12px;height:12px;border-radius:50%;background:#0a84ff;border:2px solid #fff;box-sizing:border-box;box-shadow:0 0 3px #0006;pointer-events:auto;cursor:nwse-resize}
+</style></head><body><div id="ed" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Firma"></div><div id="box"><i></i></div>
+<script nonce="NONCE">
+const ed=document.getElementById('ed'),box=document.getElementById('box');
+const post=m=>{const w=window.webkit?.messageHandlers?.firma;if(w)w.postMessage(JSON.stringify(m));else window.chrome?.webview?.postMessage(m)};
+document.execCommand('defaultParagraphSeparator',false,'div');
+let range=null,img=null;
+
+// Limpieza: se conserva el diseño (tablas, colores, tamaños) y se descarta todo lo que pueda ejecutar algo o cargar recursos ocultos.
+const tags={A:['href'],IMG:['src','alt','width','height'],TABLE:['width','cellpadding','cellspacing','border','align','bgcolor'],TR:['valign','align','bgcolor'],TD:['colspan','rowspan','width','height','valign','align','bgcolor'],FONT:['color','size','face'],OL:['start']};
+tags.TH=tags.TD;for(const t of 'B STRONG I EM U S STRIKE SUB SUP BR P DIV SPAN UL LI BLOCKQUOTE H1 H2 H3 H4 HR TBODY THEAD SMALL CENTER'.split(' '))tags[t]=[];
+const css=/^(color|background-color|font(-(family|size|weight|style))?|text-(align|decoration(-line)?|transform)|letter-spacing|line-height|vertical-align|white-space|(padding|margin)(-\w+)?|border(-[\w-]+)?|(max-)?width|height)$/;
+const okImg=s=>/^data:image\/(png|jpeg|gif|webp);base64,/i.test(s)||/^https:\/\//i.test(s);
+function clean(h){const d=new DOMParser().parseFromString(h,'text/html');
+  for(const e of [...d.body.querySelectorAll('*')].reverse()){const a=tags[e.tagName];
+    if(!a){if(/^(SCRIPT|STYLE|META|LINK|TITLE|IFRAME|OBJECT|EMBED|SVG|MATH|TEMPLATE|FORM|INPUT|BUTTON|SELECT|TEXTAREA)$/i.test(e.tagName))e.remove();else e.replaceWith(...e.childNodes);continue}
+    const keep=[];for(const p of e.style||[]){const v=e.style.getPropertyValue(p);if(css.test(p)&&!/url\(|expression|var\(/i.test(v)&&!/^(initial|inherit|unset)$/.test(v))keep.push(p+':'+v)}
+    for(const t of [...e.attributes])if(!a.includes(t.name))e.removeAttribute(t.name);
+    if(keep.length)e.setAttribute('style',keep.join(';'));
+    if(e.tagName==='A'&&!/^(https?|mailto|tel):/i.test(e.getAttribute('href')||''))e.replaceWith(...e.childNodes);
+    if(e.tagName==='IMG'&&!okImg(e.getAttribute('src')||''))e.remove()}
+  return d.body.innerHTML.trim()}
+
+const inside=()=>{const s=getSelection();return s.rangeCount&&ed.contains(s.anchorNode)};
+const restore=()=>{const r=range,had=inside();ed.focus();if(r&&!had){const s=getSelection();s.removeAllRanges();s.addRange(r)}};
+const hex=c=>{const m=(c||'').match(/[\d.]+/g);return m&&m.length>2?'#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''):''};
+function state(){const q=c=>{try{return document.queryCommandState(c)}catch{return false}};
+  let n=getSelection().anchorNode;if(n&&n.nodeType!==1)n=n.parentElement;const s=getComputedStyle(n&&ed.contains(n)?n:ed);
+  const link=(img||n)?.closest?.('a');
+  post({do:'state',bold:q('bold'),italic:q('italic'),underline:q('underline'),strike:q('strikeThrough'),ul:q('insertUnorderedList'),ol:q('insertOrderedList'),
+    align:/center/.test(s.textAlign)?'center':/right|end/.test(s.textAlign)?'right':'left',size:Math.round(parseFloat(s.fontSize)),font:s.fontFamily.split(',')[0].replace(/["']/g,''),color:hex(s.color),
+    link:link&&ed.contains(link)?link.getAttribute('href'):'',image:img?Math.round(img.getBoundingClientRect().width):0})}
+function frame(){if(!img||!ed.contains(img)){box.style.display='none';if(img){img=null;state()}return}
+  const r=img.getBoundingClientRect();Object.assign(box.style,{display:'block',left:r.left+scrollX+'px',top:r.top+scrollY+'px',width:r.width+'px',height:r.height+'px'})}
+const pick=i=>{img=i;frame();state()};
+const changed=()=>{frame();post({do:'changed'})};
+const done=()=>{if(inside())range=getSelection().getRangeAt(0).cloneRange();state();changed()};
+document.addEventListener('selectionchange',()=>{if(inside()){range=getSelection().getRangeAt(0).cloneRange();state()}});
+ed.addEventListener('input',changed);addEventListener('resize',frame);document.addEventListener('load',e=>{if(e.target.tagName==='IMG')frame()},true);
+ed.addEventListener('mousedown',e=>{if(e.target.tagName!=='IMG'&&img)pick(null)});
+ed.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();if(e.target.tagName==='IMG'){const s=getSelection(),r=document.createRange();r.selectNode(e.target);s.removeAllRanges();s.addRange(r);pick(e.target)}});
+ed.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();post({do:'link'})}else if(!e.metaKey&&!e.ctrlKey&&img&&e.key!=='Shift')img=null,frame()});
+const width=(i,w)=>{w=Math.max(16,Math.min(600,Math.round(w)));i.style.removeProperty('width');i.style.removeProperty('height');i.setAttribute('width',w);
+  // Outlook ignora las proporciones si falta la altura.
+  if(i.naturalWidth)i.setAttribute('height',Math.round(w*i.naturalHeight/i.naturalWidth));else i.removeAttribute('height');frame()};
+box.firstElementChild.addEventListener('pointerdown',e=>{e.preventDefault();if(!img)return;const i=img,x=e.clientX,w=i.getBoundingClientRect().width,k=e.target;k.setPointerCapture(e.pointerId);
+  k.onpointermove=m=>width(i,w+m.clientX-x);k.onpointerup=()=>{k.onpointermove=k.onpointerup=null;state();changed()}});
+
+// Las fotos grandes se reducen al doble de lo que ocupan como mucho: nítidas en pantallas densas y ligeras para enviar.
+const load=s=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=s});
+async function shrink(src){const i=await load(src),max=800;if(i.naturalWidth<=max&&i.naturalHeight<=max||/^data:image\/gif/.test(src))return[src,i];
+  const k=Math.min(max/i.naturalWidth,max/i.naturalHeight),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);
+  const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);const out=c.toDataURL(/^data:image\/jpeg/.test(src)?'image/jpeg':'image/png',.88);return[out,await load(out)]}
+async function image(src){if(!okImg(src))return;let s,i;try{[s,i]=await shrink(src)}catch{post({do:'error',text:'No se pudo leer la imagen.'});return}
+  if(img&&ed.contains(img)){const t=img,w=t.getBoundingClientRect().width;t.src=s;t.removeAttribute('alt');await t.decode().catch(()=>{});width(t,w);done();return}
+  restore();document.execCommand('insertHTML',false,`<img src="${s}" data-new="1">`);
+  const t=ed.querySelector('img[data-new]')||[...ed.querySelectorAll('img')].find(x=>x.src===s);if(t){t.removeAttribute('data-new');await t.decode().catch(()=>{});width(t,Math.min(i.naturalWidth,180));pick(t)}done()}
+const file=f=>{const r=new FileReader;r.onload=()=>image(r.result);r.readAsDataURL(f)};
+const photo=l=>[...l].find(f=>/^image\/(png|jpeg|gif|webp)$/.test(f.type));
+ed.addEventListener('paste',e=>{const c=e.clipboardData,h=c.getData('text/html'),p=photo(c.files);if(h){e.preventDefault();document.execCommand('insertHTML',false,clean(h));done()}else if(p){e.preventDefault();file(p)}});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{const p=photo(e.dataTransfer.files),h=e.dataTransfer.getData('text/html');if(!p&&!h)return;e.preventDefault();if(p)file(p);else{restore();document.execCommand('insertHTML',false,clean(h));done()}});
+
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML.replace(/"/g,'&quot;')};
+function logo(name){const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.fillStyle='#2f6fe4';g.beginPath();g.roundRect(0,0,160,160,28);g.fill();
+  g.fillStyle='#fff';g.font='600 68px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText((name||'L').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase(),80,86);
+  return `<img src="${c.toDataURL('image/png')}" alt="Logotipo" width="80" height="80">`}
+const F='font-family:Arial,Helvetica,sans-serif';
+const designs={
+  simple:(n,m)=>`<div style="${F};font-size:14px;color:#1d1d1f"><b>${n}</b></div><div style="${F};font-size:13px;color:#6e6e73">Cargo · Empresa</div><div style="${F};font-size:13px;color:#6e6e73">600 000 000 · <a href="mailto:${m}">${m}</a></div>`,
+  logo:(n,m,l)=>`<table cellpadding="0" cellspacing="0" border="0"><tbody><tr><td valign="middle" style="padding:0px 16px 0px 0px;border-right:2px solid #2f6fe4">${l}</td><td valign="middle" style="padding:0px 0px 0px 16px;${F};font-size:13px;line-height:1.45;color:#6e6e73"><div style="font-size:15px;color:#1d1d1f"><b>${n}</b></div><div>Cargo · Empresa</div><div>600 000 000</div><div><a href="mailto:${m}">${m}</a></div></td></tr></tbody></table>`,
+  legal:(n,m)=>designs.simple(n,m)+`<div><br></div><div style="${F};font-size:11px;color:#8e8e93">Este mensaje es confidencial y se dirige solo a su destinatario. Si lo has recibido por error, avísanos y elimínalo.</div>`};
+
+// Al recibirla no hay hoja de estilos: la letra base viaja con la firma.
+const base='<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px">';
+window.firma={
+  set(h){h=(h||'').trim();if(h.startsWith(base)&&h.endsWith('</div>'))h=h.slice(base.length,-6);pick(null);range=null;ed.innerHTML=clean(h)},
+  html(){const c=ed.cloneNode(true);for(const e of c.querySelectorAll('[style=""]'))e.removeAttribute('style');return c.textContent.trim()||c.querySelector('img,hr')?base+c.innerHTML+'</div>':''},
+  run(c,v){restore();document.execCommand('styleWithCSS',false,/^(foreColor|fontName)$/.test(c));document.execCommand(c,false,v??null);done()},
+  size(n){restore();document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');
+    for(const f of ed.querySelectorAll('font[size="7"]')){const s=document.createElement('span');s.style.fontSize=n+'px';for(const x of f.querySelectorAll('[style*="font-size"]'))x.style.removeProperty('font-size');s.append(...f.childNodes);if(f.color)s.style.color=f.color;if(f.face)s.style.fontFamily=f.face;f.replaceWith(s);const r=document.createRange();r.selectNodeContents(s);const g=getSelection();g.removeAllRanges();g.addRange(r)}done()},
+  link(u){restore();if(!u){document.execCommand('unlink');done();return}if(!/^(https?|mailto|tel):/i.test(u))u=(/^[^\/\s]+@[^\/\s]+$/.test(u)?'mailto:':'https://')+u;
+    if(getSelection().isCollapsed&&!img)document.execCommand('insertHTML',false,`<a href="${esc(u)}">${esc(u.replace(/^(https?:\/\/|mailto:|tel:)/,''))}</a>`);else document.execCommand('createLink',false,u);done()},
+  image,width(n){if(img){width(img,n);done()}},
+  design(k,n,m){pick(null);const f=designs[k];if(!f)return;ed.focus();document.execCommand('selectAll');document.execCommand('insertHTML',false,f(esc(n||'Tu nombre'),esc(m||'nombre@empresa.com'),logo(n)));done()}
+};
+post({do:'ready'});
+</script></body></html>

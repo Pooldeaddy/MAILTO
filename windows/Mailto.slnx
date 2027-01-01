@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Mailto.App/Mailto.App.csproj" />
+    <Project Path="src/Mailto.Core/Mailto.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mailto.Core.Tests/Mailto.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <RootNamespace>Mailto.App</RootNamespace>
+    <AssemblyName>Mailto</AssemblyName>
+    <AssemblyTitle>Mailto</AssemblyTitle>
+    <ApplicationIcon>Assets/Mailto.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Platforms>x64;ARM64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <UseWinUI>true</UseWinUI>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Carpeta autónoma: no pide instalar .NET ni el Windows App SDK. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Sin esto, publicar deja fuera Mailto.pri, que contiene App.xaml, y la app no arranca. -->
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <SatelliteResourceLanguages>es;en</SatelliteResourceLanguages>
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Las herramientas de XAML y recursos solo existen para Windows. En Mac se compila todo el C# para comprobarlo; no genera una app utilizable. -->
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('Windows'))">
+    <DefineConstants>$(DefineConstants);SIN_XAML</DefineConstants>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <EnableMsixTooling>false</EnableMsixTooling>
+    <AppxGeneratePriEnabled>false</AppxGeneratePriEnabled>
+    <WindowsAppSDKSelfContained>false</WindowsAppSDKSelfContained>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <ProjectReference Include="../Mailto.Core/Mailto.Core.csproj" />
+    <Content Include="Assets/*.ico;Assets/*.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../shared/sounds/*.wav" Link="Sonidos/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Identificadores OAuth de fábrica: dotnet publish -p:MailtoGoogleClientId=… (docs/OAUTH.md) -->
+    <AssemblyMetadata Include="GoogleClientId" Value="$(MailtoGoogleClientId)" />
+    <AssemblyMetadata Include="GoogleClientSecret" Value="$(MailtoGoogleClientSecret)" />
+    <AssemblyMetadata Include="MicrosoftClientId" Value="$(MailtoMicrosoftClientId)" />
+  </ItemGroup>
+</Project>

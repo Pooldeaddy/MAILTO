@@ -1,0 +1,34 @@
+name: Windows
+on: { push: { paths: ['windows/**', 'shared/**', '.github/workflows/windows.yml'] }, workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  app:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 10.0.x }
+      - run: dotnet test windows/tests/Mailto.Core.Tests
+      - run: ./windows/publicar.ps1 x64
+        shell: pwsh
+      - name: Abrir la app con datos de ejemplo y hacer una captura
+        shell: pwsh
+        run: |
+          $p = Start-Process windows/publicado/win-x64/Mailto.exe -ArgumentList '--demo' -PassThru
+          Start-Sleep 25
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $img = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($img).CopyFromScreen(0, 0, 0, 0, $img.Size)
+          $img.Save("$PWD/captura.png")
+          Get-ChildItem "$env:TEMP" -Filter errores.log -Recurse -ErrorAction SilentlyContinue | Get-Content
+          $p.Refresh()
+          if ($p.HasExited) { throw "Mailto se cerró solo (código $($p.ExitCode))" }
+          if ($p.MainWindowHandle -eq 0) { throw 'Mailto no mostró ninguna ventana' }
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: captura, path: captura.png, if-no-files-found: ignore }
+      - uses: actions/upload-artifact@v4
+        with: { name: Mailto-win-x64, path: windows/publicado/win-x64 }

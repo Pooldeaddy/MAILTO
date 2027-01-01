@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+build/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+bin/
+obj/
+.vs/
+*.user
+# Credenciales OAuth propias: nunca al repositorio
+oauth.local.json
+shared/servidor-pruebas/datos/
+windows/publicado/
